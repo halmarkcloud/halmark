@@ -5,7 +5,7 @@ const $ = (s, r = document) => r.querySelector(s);
 const esc = (v) => String(v ?? '—').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const short = (a) => `${a.slice(0, 6)}…${a.slice(-4)}`;
 // fill these in once the accounts exist; empty links are hidden
-const X_URL = '';
+const X_URL = 'https://x.com/halmarkcloud';
 const GH_URL = 'https://github.com/halmarkcloud/halmark';
 
 /* ---------- art ---------- */
