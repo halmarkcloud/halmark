@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Result — Halmark</title>
+<meta property="og:title" content="Result — Halmark">
+<meta name="twitter:title" content="Result — Halmark">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Halmark">
+<meta property="og:image" content="https://halmark.cloud/img/og.jpg">
+<meta property="og:image:width" content="2400">
+<meta property="og:image:height" content="1260">
+<meta property="og:image:alt" content="Halmark: the touchstone for AI models">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://halmark.cloud/img/og.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,300;6..72,400&family=Inter+Tight:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/visual.css">
+<link rel="stylesheet" href="/providers.css">
+<link rel="stylesheet" href="/pages.css">
+<link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
+</head>
+<body class="page">
+<header class="nav solid">
+  <a class="brand" href="/"><img src="/img/logo-dark.png" alt=""><span>Halmark</span></a>
+  <nav class="nav-links"><a href="/#status">Status</a><a href="/providers.html">For providers</a></nav>
+  <a class="btn btn-dark" href="/#status">All results</a>
+</header>
+
+<main class="pg">
+  <p class="mono label js-crumb">Result</p>
+  <div class="pg-head">
+    <div>
+      <h1 class="serif h2 js-title">Loading…</h1>
+      <p class="mono xs js-sub"></p>
+    </div>
+    <span class="chip js-chip">—</span>
+  </div>
+
+  <div class="num-grid js-nums"></div>
+
+  <section class="pg-card js-open" hidden>
+    <h3 class="serif">This epoch is still running.</h3>
+    <p>Prompts and answers stay private until the epoch ends, so providers cannot see the test. Only progress is shown here.</p>
+  </section>
+
+  <section class="pg-card js-chain" hidden>
+    <h3 class="mono xs">On-chain</h3>
+    <div class="links js-links"></div>
+  </section>
+
+  <section class="pg-card js-sample" hidden>
+    <h3 class="mono xs">Raw answers (sample) · provider vs the maker’s API, same prompt, same time</h3>
+    <div class="samples js-rows"></div>
+    <div class="links js-files"></div>
+  </section>
+
+  <p class="mono xs pg-note">Neutral by design: a mismatch means “does not match the official reference”, not fraud. Anyone can recompute every number from the published files.</p>
+</main>
+
+<script type="module">
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '—').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const CHIP = { match: ['ok', 'Match'], inconclusive: ['warn', 'Inconclusive'], mismatch: ['bad', 'Mismatch'], pending: ['none', 'In progress'] };
+const q = new URLSearchParams(location.search);
+const cfg = await fetch('/api/config').then(r => r.json()).catch(() => ({ explorer: 'https://robinhoodchain.blockscout.com' }));
+const r = await fetch(`/api/result?${q}`);
+if (!r.ok) { $('.js-title').textContent = 'Result not found'; throw 0; }
+const j = await r.json(), x = j.result;
+const label = x.label || x.model;
+document.title = `${label} @ ${x.provider} — Halmark`;
+$('.js-crumb').textContent = `Epoch ${j.epoch} · result`;
+$('.js-title').innerHTML = `${esc(label)}<br><em>via ${esc(x.provider)}</em>`;
+$('.js-sub').textContent = `endpoint ${x.tag} · declared quantization ${x.quantization || 'unknown'}${x.registered ? ' · staked' : ' · unstaked (independent check)'}`;
+const [cls, txt] = CHIP[x.status] || CHIP.pending;
+const chip = $('.js-chip'); chip.className = `chip js-chip ${cls}`; chip.textContent = txt;
+
+const fmt = (v, d = 3) => (v == null ? '—' : Number(v).toFixed(d));
+const tiles = j.open
+  ? [[x.probes, 'valid probes'], [x.hunters, 'hunters']]
+  : [[x.n, 'probes'], [x.nHunters, 'hunters'], [fmt(x.p, 4), 'p (combined)'], [fmt(x.meanGap), 'similarity gap'],
+     [x.exactTargetVsRef == null ? '—' : `${Math.round(x.exactTargetVsRef * 100)}%`, 'exact vs ref'],
+     [x.exactRefVsRef == null ? '—' : `${Math.round(x.exactRefVsRef * 100)}%`, 'ref vs ref']];
+$('.js-nums').innerHTML = tiles.map(([v, l]) => `<div class="nt"><b class="serif">${esc(v)}</b><span class="mono xs">${esc(l)}</span></div>`).join('');
+
+if (j.open) { $('.js-open').hidden = false; }
+else {
+  const ex = cfg.explorer || 'https://robinhoodchain.blockscout.com';
+  const links = [];
+  if (x.tx) links.push(`<a href="${ex}/tx/${esc(x.tx)}" target="_blank" rel="noopener">Result tx</a>`);
+  if (x.slashTx) links.push(`<a href="${ex}/tx/${esc(x.slashTx)}" target="_blank" rel="noopener">Slash tx</a>`);
+  if (x.resultId != null) links.push(`<span class="mono xs">result #${esc(x.resultId)}</span>`);
+  if (x.dataRoot) links.push(`<span class="mono xs">dataRoot ${esc(x.dataRoot.slice(0, 18))}…</span>`);
+  if (x.outcome) links.push(`<span class="mono xs">${esc(x.outcome)}</span>`);
+  if (links.length) { $('.js-chain').hidden = false; $('.js-links').innerHTML = links.join(''); }
+  if (j.sample?.length) {
+    $('.js-sample').hidden = false;
+    $('.js-rows').innerHTML = j.sample.map(s => `
+      <article class="smp">
+        <p class="mono xs">${esc(s.probeId)} · expected <b>${esc(s.expected)}</b></p>
+        <p class="smp-q">${esc(s.prompt)}</p>
+        <div class="smp-a"><span class="mono xs">provider</span><code>${esc(s.target)}</code></div>
+        <div class="smp-a"><span class="mono xs">official ×2</span><code>${esc(s.ref1)}</code><code>${esc(s.ref2)}</code></div>
+      </article>`).join('');
+    $('.js-files').innerHTML = (j.files || []).map(f => `<a href="${f}" target="_blank" rel="noopener">${f.split('/').pop()}</a>`).join('');
+  }
+}
+</script>
+</body>
+</html>

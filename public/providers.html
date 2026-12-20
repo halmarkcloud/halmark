@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>For providers — Halmark</title>
+<meta name="description" content="Stake USDG on Robinhood Chain and earn a public Halmark badge for the model you serve.">
+<meta property="og:title" content="For providers — Halmark">
+<meta name="twitter:title" content="For providers — Halmark">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Halmark">
+<meta property="og:image" content="https://halmark.cloud/img/og.jpg">
+<meta property="og:image:width" content="2400">
+<meta property="og:image:height" content="1260">
+<meta property="og:image:alt" content="Halmark: the touchstone for AI models">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://halmark.cloud/img/og.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,300;6..72,400&family=Inter+Tight:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/visual.css">
+<link rel="stylesheet" href="/providers.css">
+<link rel="stylesheet" href="/pages.css">
+<link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
+</head>
+<body class="page">
+<header class="nav solid">
+  <a class="brand" href="/"><img src="/img/logo-dark.png" alt=""><span>Halmark</span></a>
+  <nav class="nav-links"><a href="/#how">How it works</a><a href="/#status">Status</a></nav>
+  <button class="btn btn-dark js-connect" type="button">Connect wallet</button>
+</header>
+
+<main class="pg">
+  <p class="mono label">For providers</p>
+  <div class="pg-head">
+    <h1 class="serif h2">Put your endpoint<br><em>to the stone.</em></h1>
+  </div>
+
+  <section class="pg-card">
+    <h3 class="mono xs">How it works</h3>
+    <ol class="steps">
+      <li>Stake at least 500 USDG for one model you serve, and name your OpenRouter endpoint tag (for example <code>deepinfra/fp8</code>).</li>
+      <li>Every epoch Halmark tests that endpoint against the model maker’s own API. Pass, and your badge reads <b>Passing</b> on-chain.</li>
+      <li>If a result does not match, you have 24 hours to dispute with evidence. If the flag stands, 20% of the stake is slashed.</li>
+      <li>Leave any time: request exit, wait 7 days, withdraw. Not possible while a flag is open.</li>
+    </ol>
+  </section>
+
+  <section class="pg-card js-off">
+    <h3 class="serif">Contracts are not live yet.</h3>
+    <p>Staking opens when the Halmark contracts are deployed on Robinhood Chain. Until then every endpoint is checked independently, without a stake.</p>
+  </section>
+
+  <section class="pg-card js-on" hidden>
+    <h3 class="mono xs">Your listing</h3>
+    <div class="form">
+      <div class="row2">
+        <label>Model<select class="js-model"></select></label>
+        <label>Endpoint tag<input class="js-tag" placeholder="deepinfra/fp8" list="tags" autocomplete="off"><datalist id="tags"></datalist></label>
+      </div>
+      <label>Amount (USDG)<input class="js-amount" type="number" min="0" step="1" value="500"></label>
+      <div class="acts">
+        <button class="btn btn-dark js-register" type="button" disabled>Stake &amp; register</button>
+        <button class="btn btn-line js-topup" type="button" disabled>Top up</button>
+        <button class="btn btn-line js-exit" type="button" disabled>Request exit</button>
+        <button class="btn btn-line js-withdraw" type="button" disabled>Withdraw</button>
+      </div>
+      <dl class="badge-grid">
+        <div><dt>Badge</dt><dd class="js-b-status">—</dd></div>
+        <div><dt>Stake</dt><dd class="js-b-stake">—</dd></div>
+        <div><dt>Last epoch</dt><dd class="js-b-epoch">—</dd></div>
+        <div><dt>Exit</dt><dd class="js-b-exit">—</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="pg-card js-on" hidden>
+    <h3 class="mono xs">Dispute a result (within 24 hours)</h3>
+    <div class="form">
+      <div class="row2">
+        <label>Result id<input class="js-rid" type="number" min="1" placeholder="12"></label>
+        <label>Evidence link<input class="js-evidence" placeholder="https://… attested logs or receipts"></label>
+      </div>
+      <div class="acts"><button class="btn btn-dark js-dispute" type="button" disabled>Submit dispute</button></div>
+    </div>
+  </section>
+
+  <p class="msg js-msg"></p>
+  <p class="mono xs pg-note">Every action is a transaction you approve in your own wallet. Halmark never holds your keys and never asks for a seed phrase. Contracts are not audited.</p>
+</main>
+
+<script type="module">
+const $ = s => document.querySelector(s);
+const msg = (t, err = false) => { $('.js-msg').textContent = t; $('.js-msg').classList.toggle('err', err); };
+const cfg = await fetch('/api/config').then(r => r.json());
+const STATUS = ['None', 'Passing', 'Flagged', 'Slashed'];
+const CHAIN_HEX = '0x' + Number(cfg.chainId || 4663).toString(16);
+
+$('.js-model').innerHTML = cfg.models.map(m => `<option value="${m.modelId}">${m.label}</option>`).join('');
+fetch('/api/status').then(r => r.json()).then(s => {
+  $('#tags').innerHTML = [...new Set((s.results || []).map(r => r.tag))].map(t => `<option value="${t}">`).join('');
+}).catch(() => {});
+
+if (cfg.deployed) { document.querySelectorAll('.js-on').forEach(e => (e.hidden = false)); $('.js-off').hidden = true; }
+
+let E, signer, addr, registry, verdicts, usdg;
+const REG = ['function register(bytes32,string,uint256)', 'function topUp(bytes32,uint256)', 'function requestExit(bytes32)', 'function withdraw(bytes32)',
+  'function listing(address,bytes32) view returns (tuple(uint256 stake,string endpointInfo,uint8 status,uint64 lastEpochChecked,uint64 exitAt,bool exists))'];
+const ERC = ['function approve(address,uint256) returns (bool)', 'function allowance(address,address) view returns (uint256)', 'function balanceOf(address) view returns (uint256)'];
+const VER = ['function dispute(uint256,string)'];
+
+async function refresh() {
+  if (!registry) return;
+  const l = await registry.listing(addr, $('.js-model').value);
+  const ex = l.exists;
+  $('.js-b-status').textContent = ex ? STATUS[Number(l.status)] : 'Not listed';
+  $('.js-b-stake').textContent = ex ? `${E.formatUnits(l.stake, 6)} USDG` : '—';
+  $('.js-b-epoch').textContent = ex && Number(l.lastEpochChecked) ? `#${l.lastEpochChecked}` : '—';
+  const exitAt = Number(l.exitAt);
+  $('.js-b-exit').textContent = !ex ? '—' : exitAt ? new Date(exitAt * 1000).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : 'Not requested';
+  if (ex) $('.js-tag').value = l.endpointInfo;
+  $('.js-register').disabled = ex;
+  $('.js-topup').disabled = !ex;
+  $('.js-exit').disabled = !ex || Number(l.status) === 2;
+  $('.js-withdraw').disabled = !ex || !exitAt || Date.now() / 1000 < exitAt || Number(l.status) === 2;
+  $('.js-dispute').disabled = false;
+}
+
+async function send(label, fn) {
+  try {
+    msg(`${label}: confirm in your wallet…`);
+    const tx = await fn();
+    msg(`${label}: sent ${tx.hash.slice(0, 10)}… waiting for confirmation`);
+    await tx.wait();
+    msg(`${label}: confirmed.`);
+    await refresh();
+  } catch (e) { msg(e.shortMessage || e.reason || e.message || `${label} cancelled`, true); }
+}
+
+$('.js-connect').addEventListener('click', async () => {
+  if (!window.ethereum) return msg('No wallet found. Install a browser wallet first.', true);
+  if (!cfg.deployed) return msg('Contracts are not live yet.', true);
+  try {
+    E = await import('https://cdn.jsdelivr.net/npm/ethers@6.14.0/+esm');
+    await window.ethereum.request({ method: 'eth_requestAccounts' });
+    await window.ethereum.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: CHAIN_HEX }] });
+    const bp = new E.BrowserProvider(window.ethereum);
+    signer = await bp.getSigner(); addr = await signer.getAddress();
+    registry = new E.Contract(cfg.registry, REG, signer);
+    verdicts = new E.Contract(cfg.verdicts, VER, signer);
+    usdg = new E.Contract(cfg.usdg, ERC, signer);
+    $('.js-connect').textContent = `${addr.slice(0, 6)}…${addr.slice(-4)}`;
+    msg(`Connected. USDG balance: ${E.formatUnits(await usdg.balanceOf(addr), 6)}`);
+    await refresh();
+  } catch (e) { msg(e.shortMessage || e.message || 'Connection cancelled.', true); }
+});
+$('.js-model').addEventListener('change', refresh);
+
+const amount = () => E.parseUnits(String($('.js-amount').value || '0'), 6);
+async function ensureAllowance(v) {
+  if ((await usdg.allowance(addr, cfg.registry)) >= v) return;
+  msg('Approve USDG: confirm in your wallet…');
+  await (await usdg.approve(cfg.registry, v)).wait();
+}
+$('.js-register').addEventListener('click', async () => {
+  const tag = $('.js-tag').value.trim(), v = amount();
+  if (!tag) return msg('Enter your endpoint tag.', true);
+  if (v < BigInt(cfg.minStake)) return msg(`Minimum stake is ${E.formatUnits(cfg.minStake, 6)} USDG.`, true);
+  try { await ensureAllowance(v); } catch (e) { return msg(e.shortMessage || e.message, true); }
+  send('Register', () => registry.register($('.js-model').value, tag, v));
+});
+$('.js-topup').addEventListener('click', async () => {
+  const v = amount(); if (v <= 0n) return msg('Enter an amount.', true);
+  try { await ensureAllowance(v); } catch (e) { return msg(e.shortMessage || e.message, true); }
+  send('Top up', () => registry.topUp($('.js-model').value, v));
+});
+$('.js-exit').addEventListener('click', () => send('Request exit', () => registry.requestExit($('.js-model').value)));
+$('.js-withdraw').addEventListener('click', () => send('Withdraw', () => registry.withdraw($('.js-model').value)));
+$('.js-dispute').addEventListener('click', () => {
+  const id = Number($('.js-rid').value), ev = $('.js-evidence').value.trim();
+  if (!id || !ev) return msg('Enter the result id and an evidence link.', true);
+  send('Dispute', () => verdicts.dispute(id, ev));
+});
+</script>
+</body>
+</html>

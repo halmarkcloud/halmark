@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Halmark: proof that the AI model behind an API is the one you pay for</title>
+<meta name="description" content="Halmark checks whether the model behind a third-party AI API is the one you pay for: sealed probes, the same prompts to the provider and the official API, open statistics, results on Robinhood Chain.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Halmark: AI model check">
+<meta property="og:description" content="Proof that the AI model behind an API is the one you pay for.">
+<meta property="og:url" content="https://halmark.cloud/">
+<meta property="og:image" content="https://halmark.cloud/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://halmark.cloud/img/og.jpg">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2">
+<link rel="icon" type="image/png" sizes="64x64" href="/favicon-64.png?v=2">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tiny5&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/site.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="mark" viewBox="0 0 12 12"><path d="M0 0h1v1h-1zM11 0h1v1h-1zM0 1h2v1h-2zM10 1h2v1h-2zM0 2h3v1h-3zM9 2h3v1h-3zM0 3h12v1h-12zM0 4h12v1h-12zM0 5h2v1h-2zM4 5h4v1h-4zM10 5h2v1h-2zM0 6h2v1h-2zM4 6h4v1h-4zM10 6h2v1h-2zM0 7h12v1h-12zM0 8h5v1h-5zM7 8h5v1h-5zM0 9h12v1h-12zM1 10h10v1h-10zM2 11h8v1h-8z"/></symbol>
+</svg>
+
+<header class="nav wrap">
+  <a class="logo" href="/" aria-label="Halmark home"><svg viewBox="0 0 12 12"><use href="#mark"/></svg></a>
+  <nav aria-label="Main"><a href="#board">Board</a><a href="#how">How It Works</a><a href="#plans">Plans</a><a href="/llms.txt">Docs</a><a href="#scan">Scan</a><span class="soc"><a class="ico" id="nav-x" href="#" aria-label="Halmark on X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.9 1.2h3.7l-8 9.2 9.4 12.4h-7.4l-5.8-7.6-6.6 7.6H.5l8.6-9.8L.1 1.2h7.6l5.2 6.9 6-6.9zm-1.3 19.4h2L6.5 3.2H4.3l13.3 17.4z"/></svg></a><a class="ico" id="nav-gh" href="#" aria-label="Halmark on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.4-4-1.4-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 0-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.2.5-2.3 1.3-3.1-.2-.4-.6-1.6 0-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.6 1.6.2 2.8.1 3.2.8.8 1.2 1.9 1.2 3.1 0 4.6-2.8 5.6-5.5 5.9.5.4.9 1.1.9 2.3v3.3c0 .3.1.7.8.6A12 12 0 0 0 12 .3"/></svg></a></span></nav>
+</header>
+
+<main>
+  <!-- HERO: 1:1 with the reference layout -->
+  <section class="hero wrap">
+    <div class="hero-text">
+      <h1 class="pixel">HALMARK<br>AI CHECK</h1>
+      <div class="hero-low">
+        <p class="lede">Proof that the AI model behind an API is the one you pay for.</p>
+        <div class="ctas"><a class="btn" href="#scan">Get Started</a><a class="link" href="#how">See How It Works <span aria-hidden="true">›</span></a></div>
+        <div class="ca" id="ca"><span class="k">CA</span><span class="v">$HALM launching on Pons</span></div>
+      </div>
+    </div>
+    <canvas class="art hero-art" id="cat" aria-label="A cat drawn with horizontal scanlines" role="img"></canvas>
+  </section>
+
+  <div class="strip"><div class="wrap"><span id="s-prov">— providers checked</span><span>·</span><span id="s-probes">300 sealed probes per epoch</span><span>·</span><span>results on Robinhood Chain</span></div></div>
+
+  <!-- STATUS BOARD -->
+  <section class="sec wrap split" id="board">
+    <div>
+      <p class="eye" id="board-eye">Epoch —</p>
+      <h2 class="pixel">THE STATUS<br>BOARD</h2>
+      <p class="sub">Every third-party endpoint, checked against the maker's own API.</p>
+      <p class="body">Each epoch seals a fresh set of prompts, sends them to every provider and to the official API, and compares the answers with open statistics. Results go on chain; the raw answers are published when the epoch ends.</p>
+      <div class="ctas"><a class="btn" href="#scan">Run a Scan</a><a class="link" href="/api/status">Raw status JSON <span aria-hidden="true">›</span></a></div>
+    </div>
+    <canvas class="art side-art" id="art-board" role="img" aria-label="A magnifier over a bar chart"></canvas>
+  </section>
+  <section class="wrap">
+    <div class="table" role="region" aria-label="Provider status" tabindex="0">
+      <table>
+        <thead><tr><th>Provider</th><th>Model</th><th>Quant</th><th>Probes</th><th>Same answer as official</th><th>Status</th></tr></thead>
+        <tbody id="rows"><tr><td colspan="6" class="muted">Loading the board…</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="sec wrap" id="how">
+    <h2 class="pixel">HOW IT WORKS</h2>
+    <p class="sub">A provider can quietly serve a smaller, compressed or different model. Here is how that shows up.</p>
+    <div class="window"><div class="bar"><i></i><i></i><i></i></div><canvas class="art win-art" id="art-api" role="img" aria-label="An API and a padlock joined by arrows"></canvas></div>
+    <div class="cards4">
+      <article class="card"><div><h3>01 Seal the probes</h3><p>300 fresh prompts from a secret seed. Their hash is locked on chain before any test runs.</p></div><canvas class="art icon" data-icon="seal" aria-hidden="true"></canvas></article>
+      <article class="card"><div><h3>02 Ask both</h3><p>Each prompt goes to the provider and, in the same moment, twice to the maker's own API.</p></div><canvas class="art icon" data-icon="ask" aria-hidden="true"></canvas></article>
+      <article class="card"><div><h3>03 Compare</h3><p>Open statistics. A mismatch needs p &lt; 0.001 over 200+ probes from 3+ independent hunters.</p></div><canvas class="art icon" data-icon="compare" aria-hidden="true"></canvas></article>
+      <article class="card"><div><h3>04 Slash</h3><p>Providers stake USDG. After a 24h dispute window, 20% of a flagged stake is slashed, half to hunters.</p></div><canvas class="art icon" data-icon="slash" aria-hidden="true"></canvas></article>
+    </div>
+  </section>
+
+  <!-- PLANS -->
+  <section class="sec wrap" id="plans">
+    <h2 class="pixel">PLANS</h2>
+    <p class="sub">No subscription. Levels unlock by holding $HALM.</p>
+    <p class="body">Checked by a wallet signature, held 24h or more. Features only, not an investment. The board, raw data and badges stay free for everyone.</p>
+    <div class="cards3">
+      <article class="plan"><p class="price">0 $HALM</p><p class="tier">Observer</p><ul><li>Status board and raw data</li><li>Result pages</li><li>1 Scan a day</li></ul><a class="btn" href="#scan">Start scanning</a></article>
+      <article class="plan hot"><p class="price">1M $HALM</p><p class="tier">Hunter</p><ul><li>10 Scans a day</li><li>Share of slashed stakes</li><li>Alerts when a provider flips</li><li>Scan history and CSV</li></ul><a class="btn" href="#ca">Get $HALM</a></article>
+      <article class="plan"><p class="price">10M $HALM</p><p class="tier">Archon</p><ul><li>Unlimited Scans (fair use)</li><li>Request 2 endpoints per epoch</li><li>Read-only API key</li><li>Queue priority</li></ul><a class="btn" href="#ca">Get $HALM</a></article>
+    </div>
+  </section>
+
+  <!-- SCAN -->
+  <section class="sec wrap" id="scan">
+    <h2 class="pixel">IS YOUR PROVIDER<br>HONEST?</h2>
+    <p class="sub">Run the probes yourself. Your wallet signs, the server runs them, nobody can fake an answer.</p>
+    <div class="split low">
+      <canvas class="art side-art" id="art-box" role="img" aria-label="An open box with documents"></canvas>
+      <ul class="feats">
+        <li><canvas class="art mini" data-icon="scan" aria-hidden="true"></canvas><div><h3>Run a Scan</h3><p>Connect a wallet and sign a message. Free: no transaction, no gas. Five probes on the least checked endpoint.</p></div></li>
+        <li><canvas class="art mini" data-icon="coins" aria-hidden="true"></canvas><div><h3>Earn from slashes</h3><p>Half of every slash goes to the hunters of that epoch, by valid probes. Claim it on chain.</p></div></li>
+        <li><canvas class="art mini" data-icon="globe" aria-hidden="true"></canvas><div><h3>Everything public</h3><p>After each epoch: the probe set, every raw answer and the results, so anyone can recompute them.</p></div></li>
+      </ul>
+    </div>
+    <div class="panel">
+      <h3>Scan an endpoint</h3>
+      <p id="hunt-msg" role="status">Connect a wallet to run a Scan. Signing is free: no transaction.</p>
+      <div class="ctas"><button class="btn" type="button" id="connect">Connect wallet</button><button class="btn ghost" type="button" id="run" disabled>Run a Scan</button><button class="btn ghost" type="button" id="claim" hidden>Claim</button></div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot wrap">
+  <div class="fcols">
+    <div><a class="logo" href="/"><svg viewBox="0 0 12 12"><use href="#mark"/></svg><span>HALMARK AI CHECK</span></a><p>Proof that the AI model behind an API is the one you pay for.</p></div>
+    <div class="links">
+      <div><h4>Product</h4><a href="#board">Board</a><a href="#how">How It Works</a><a href="#plans">Plans</a><a href="#scan">Scan</a></div>
+      <div><h4>Data</h4><a href="/api/status">Status JSON</a><a href="/api/proof">Proof of activity</a><a href="/api/validation">Detector check</a><a href="/llms.txt">Docs</a></div>
+      <div><h4>Community</h4><a href="#" id="x-link">X</a><a href="#" id="gh-link">GitHub</a><a href="/providers.html">For providers</a></div>
+    </div>
+  </div>
+  <div class="legal"><span>© 2026 Halmark. Contracts on Robinhood Chain.</span><span>Not an investment. No promise of returns.</span></div>
+</footer>
+
+<script type="module" src="/main.js"></script>
+</body>
+</html>

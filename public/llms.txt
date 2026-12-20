@@ -1,0 +1,37 @@
+# Halmark
+
+> The touchstone for AI models. Halmark checks whether the model behind a third-party AI API is the one you pay for, in public, on Robinhood Chain.
+
+## What it does
+- Third-party providers (on OpenRouter and elsewhere) serve open-weight models such as Kimi K3. A buyer cannot see their servers: a provider could quietly serve a smaller model, a heavily quantized copy, or a different model.
+- Each epoch (7 days) Halmark generates ~300 fresh test prompts from a secret seed and locks their hash before testing.
+- Every prompt goes to the provider endpoint and, in the same time window, twice to the model maker's own API (temperature 0, fixed length). OpenRouter calls pin one provider with fallbacks disabled.
+- Answers are compared with open, deterministic statistics (similarity test + embedding test, Bonferroni). A "mismatch" needs p < 0.001 over 200+ probes from 3+ independent hunters.
+- Wording is neutral: "does not match the official reference", never "fraud".
+
+## Live and checkable now
+- Status board: https://halmark.cloud/#board (JSON: https://halmark.cloud/api/status)
+- Proof of activity (epoch, probe-set hash, endpoints under test, last API call, detector validation): https://halmark.cloud/api/proof
+- Detector validation results: https://halmark.cloud/api/validation
+- Result detail pages: https://halmark.cloud/result.html?epoch=<id>&tag=<endpoint>
+- After each epoch: probe set, every raw answer and the results are published under https://halmark.cloud/data/epochs/<id>/
+
+## On-chain (Robinhood Chain, 4663)
+- Contracts: ProviderRegistry (USDG stakes, min 500), EpochBook (probe-set hash locked before testing), Verdicts (results, 24h disputes, 20% slash, 50% to hunters via Merkle claim).
+- Contract addresses appear at https://halmark.cloud/api/config once deployed. Until then epochs run as independent checks with published raw data.
+
+## Take part
+- Developers: read the board, or `badge(provider, modelId)` on-chain.
+- Providers: https://halmark.cloud/providers.html (stake, top up, exit, dispute).
+- Hunters: "Run a Scan" on the home page (wallet signature only, no transaction); share of slashed stakes.
+
+## Holder plans (coming with the token)
+No subscription: levels unlock by holding the token (checked by wallet signature, held 24h+). Features only, not an investment, no promise of returns. Verdicts, raw data and badges stay free for everyone.
+- Observer (0): status board, raw data, result pages, 1 Scan/day
+- Hunter (1M): 10 Scans/day, share of slashed stakes, alerts when a provider flips, scan history and CSV export
+- Archon (10M): fair-use unlimited Scans, request 2 endpoints per epoch, read-only API key, queue priority
+
+## Trust points (stated openly)
+- The aggregator computes statistics off-chain; data and scripts are public so anyone can recompute.
+- Disputes are resolved by a public arbiter address (moving to a multisig).
+- Contracts are not audited yet.

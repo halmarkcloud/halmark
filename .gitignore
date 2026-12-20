@@ -1,0 +1,9 @@
+node_modules/
+chain/node_modules/
+chain/cache/
+chain/artifacts/build-info/
+chain/artifacts/**/*.dbg.json
+chain/deploy-31337.json
+data/
+.env
+ui-draft/

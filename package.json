@@ -1,0 +1,18 @@
+{
+  "name": "halmark",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "engine": "node engine/cli.mjs",
+    "keeper": "node engine/keeper.mjs",
+    "doctor": "node engine/cli.mjs doctor",
+    "test": "node --test engine/test/*.test.mjs",
+    "test:contracts": "cd chain && npx hardhat test",
+    "test:e2e": "node engine/test/chain.e2e.mjs"
+  },
+  "dependencies": {
+    "@openzeppelin/merkle-tree": "1.0.7",
+    "ethers": "6.14.0"
+  }
+}
