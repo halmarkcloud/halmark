@@ -4,7 +4,7 @@ Proof that the AI model behind an API is the one you pay for.
 
 Third-party providers resell open models (Kimi K3, MiniMax M3 and others). Some quietly serve a smaller or more compressed version. Halmark sends the same prompts to each provider and to the model maker's own API, compares the answers with open statistics, and publishes the result.
 
-Site: [halmark.cloud](https://halmark.cloud)
+Site: [halmark.cloud](https://halmark.cloud) · X: [@halmarkcloud](https://x.com/halmarkcloud)
 
 ## How it works
 
