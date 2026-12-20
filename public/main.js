@@ -6,7 +6,7 @@ const esc = (v) => String(v ?? '—').replace(/[&<>"']/g, (c) => ({ '&': '&amp;'
 const short = (a) => `${a.slice(0, 6)}…${a.slice(-4)}`;
 // fill these in once the accounts exist; empty links are hidden
 const X_URL = '';
-const GH_URL = 'https://github.com/halmarkcloud';
+const GH_URL = 'https://github.com/halmarkcloud/halmark';
 
 /* ---------- art ---------- */
 scanart($('#cat'), cat, { cols: 96, rows: 96, seed: 11, streaks: [{ x: 0.62, r0: 2, r1: 34, len: 40, dir: 1, ph: 0.4 }, { x: 0.5, r0: 92, r1: 95, len: 52, dir: 1, ph: 1.2 }] });
