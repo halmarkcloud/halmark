@@ -19,7 +19,7 @@ document.querySelectorAll('canvas[data-icon]').forEach((c, i) => scanart(c, icon
 async function loadSite() {
   const s = await fetch('/api/site').then((r) => r.json()).catch(() => ({}));
   const el = $('#ca');
-  if (!s.ca) { el.innerHTML = '<span class="k">CA</span><span class="v">$HALM launching soon on Pons</span>'; return; }
+  if (!s.ca) { el.innerHTML = '<span class="k">CA</span><span class="v">$HALMARK launching soon on Pons</span>'; return; }
   el.innerHTML = `<span class="k">CA</span><button class="v addr" type="button" title="Copy the contract address">${esc(s.ca)}</button><a class="buy" href="https://www.ponsfamily.com/launchpad/${esc(s.ca)}" target="_blank" rel="noopener">Buy on Pons</a>`;
   const b = $('.addr', el);
   b.addEventListener('click', async () => { try { await navigator.clipboard.writeText(s.ca); b.dataset.done = '1'; setTimeout(() => delete b.dataset.done, 1400); } catch {} });
